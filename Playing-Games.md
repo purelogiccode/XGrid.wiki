@@ -1,0 +1,104 @@
+# Playing games
+
+## Library and game view
+
+XGrid opens on the game library. The core opens its own game window, so the
+shell keeps the library visible while the game runs instead of switching to an
+empty picture page. **Return to game** in the running banner, or in Settings,
+brings the game window forward. Stopping the game, or a guest power-off, leaves
+the library in place. There is no separate Console page.
+
+Settings and Activity can be opened while a game runs. Both have a **Return to
+game** button, and saving Settings returns to the running game automatically (or
+to the Library when no game is running). Closing XGrid also closes the game
+window.
+
+## Network play
+
+**Emulation > Network Play...**, or the toolbar's **Netplay** button, hosts or
+joins a room for the selected game. An Xbox title uses a two-player System Link
+room and needs the dashboard network setting on **Automatic**. A Chihiro `.bin`
+switches the dialog to **Chihiro Cabinet Link** and carries the two-cabinet link
+through the lobby TCP relay. The game view header shows the room code and path.
+
+Stopping the game ends the room. See [Network play](Network-Play).
+
+## Power and sessions
+
+- **Emulation → Power On / Off** (**F5**) powers the console on or off; there is
+  no Power toolbar button.
+- With no disc, XGrid boots the dashboard from the HDD image.
+- By default the shell stays open on the library after shutdown.
+- **Settings → System → Session** controls power-on at launch, stay-open,
+  automatic session save and resume.
+
+## Pause and step
+
+- **P** pauses or resumes on the next frame boundary.
+- **F10** advances one frame while paused.
+- The last frame stays on screen with a **Paused** badge.
+
+Both go through the core's local control channel.
+
+## Fast-forward
+
+Press **Space** or **Emulation → Fast-Forward** to toggle 4× speed. Press again to return to 1×.
+The core scales the guest clock and vblank together. Uses the control channel,
+with the core window's speed message as a fallback. The game window handles
+Space and mirrors the reported pace to the shell. Space is reserved for this
+shortcut.
+
+## Discs
+
+- **Ctrl+O** or **File → Open Disc…** inserts a new disc.
+- **Ctrl+E** ejects and leaves the tray empty.
+- Clicking another Library game swaps to it.
+- A multi-disc playlist shows **Disc N of M**; **Next disc** inserts the next
+  disc from the playlist.
+- Live swap goes through the core's local control channel. If the channel is
+  unavailable, power off first.
+
+## Save states and screenshots
+
+- **F6** / **F7** quick save / quick load the selected slot.
+- **F8** saves a PNG. The core captures its own picture. `F8` works in the
+  shell and in the core's own game window; use **Shot** in the main toolbar if
+  the shell has focus.
+- With no console running, or if the core does not answer, the shell captures
+  its own window.
+- Screenshots go to `<data>/screenshots/` and appear in **Gallery**.
+
+## Video recording
+
+- **F9** starts or stops a core-side MP4 video recording (MJPEG AVI without x264).
+- Videos go to `<data>/recordings/` and include the core's mixed audio.
+- The shell drives recording through the core's local control channel.
+- **Emulation > Record Input...** captures the pad stream for replay over a save
+  state.
+
+See [Video recording](Recording) and
+[Input recording and replay](Input-Recording).
+
+## Fullscreen
+
+**F11** toggles fullscreen on the core's game window while a game runs, and on
+the shell when it does not. The game window also handles **F11** and
+**Alt+Enter**, and forwards **Esc** to the shell so the same sequence runs from
+either window. In the fullscreen shell, **Esc** pauses a running game and leaves
+fullscreen; the next **Esc** stops the game and shows the library, and the next
+closes XGrid. With no game running, **Esc** leaves fullscreen outside the
+library and closes XGrid from the library.
+
+Start XGrid with `-f`, `-fullscreen` or `--fullscreen` and a disc or
+`--autostart` to open the game window fullscreen and keep the shell windowed
+behind it. With no console autostart, the switch opens the shell fullscreen.
+
+## Overlay
+
+**View → FPS Overlay** draws the core's present rate and average frame time over
+the picture. **View → Diagnostics Overlay** adds guest and output frame rates,
+frame times, draw calls, VRAM, renderer and audio statistics in a core-drawn
+panel. Both toggles apply live, and neither appears in
+screenshots or recordings.
+
+Full guide: [Playing games](https://github.com/purelogiccode/XGrid/blob/master/docs/guides/playing-games.md).

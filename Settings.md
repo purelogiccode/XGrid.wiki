@@ -1,0 +1,163 @@
+# Settings
+
+The Settings page is a draft editor. Change values, then click **Save settings**
+(or **Ctrl+S** while the page is open). Emulator settings apply on the next
+power-on; session stop/close choices apply immediately. The FPS overlay toggle
+applies immediately, and the presentation filter, frame-rate limit and frame-skip
+choice apply live through the core control channel.
+
+## System
+
+**Firmware**
+
+- **BIOS image** — required. Retail Xbox BIOS/flash ROM (256 KB or 512 KB).
+- **MCPX boot ROM** — 512-byte `mcpx_1.0.bin`. Empty looks beside the core.
+- **EEPROM image** — 256-byte `eeprom.bin`. Empty looks beside the core.
+
+**Storage**
+
+- **Hard-disk image** — raw or qcow2. Boots the dashboard with no disc and holds
+  save states.
+- **Default disc image** — inserted when no game is selected.
+
+**Console profile**
+
+- **Region** - Auto reads the game's XBE certificate (North America, then
+  Europe, then Japan); with no readable certificate the EEPROM keeps its current
+  region. The other choices force a region.
+- **Language** - Auto follows the XGrid UI language; the explicit choices map to
+  the EEPROM language IDs.
+- **Video standard** - Auto follows the region (NTSC-M, NTSC-J or PAL-I); with
+  no resolved region it keeps the current value. PAL-M is explicit for Brazil.
+- The core patches the selected `eeprom.bin` in place and preserves its serial,
+  MAC, HDD key and online key. The AV pack remains under Graphics.
+
+**Sega Chihiro**
+
+- **Enable Chihiro** - boot the arcade machine. A `.bin` netboot image also
+  selects it for that launch.
+- **Chihiro firmware folder** — the five required firmware files. Empty uses the
+  folder beside the Xbox BIOS.
+- Chihiro runs use 128 MB and no Xbox HDD. See [Chihiro](Chihiro) and
+  [Chihiro controls](Chihiro-Controls).
+
+Saving the Settings page returns to the running game; with no game running it
+returns to the Library.
+
+**Session**
+
+- **Power on when XGrid starts**.
+- **Keep XGrid open after power off** — stays on the game library.
+- **Save state before power off** - writes the automatic session snapshot. It
+  rotates between `xgrid-session` and `xgrid-session-backup` so an interrupted
+  save keeps the previous state. Works through the core control channel.
+- **Resume the saved session** - restores the current generation from Power
+  On / Off and deletes both generations after a successful resume; launching a
+  game from the Library starts fresh.
+- **Autosave when paused** - writes the automatic session snapshot when the
+  console pauses.
+- **Autosave interval** - writes the automatic session snapshot every 1 to 120
+  minutes while the console runs; **Off** disables the timer.
+
+Network play is configured in **Emulation > Network Play...** under **Lobby**
+(lobby address and display name; the UDP transport choice applies to Xbox
+titles). A Chihiro `.bin` uses the same dialog for the two-cabinet online link.
+See [Network play](Network-Play).
+
+**Emulator**
+
+- **Emulator binary** - optional explicit core path.
+- **Guest memory** - 64 MB retail, 128 MB debug kit, 256 MB experimental.
+- **Core process** - the core always runs in its own process. It can start a new
+  machine every time, isolates a crash, and reaches pause/step, speed, save
+  states, disc changes, screenshots, video/input recording and guest memory
+  through the local control channel.
+
+## Graphics
+
+- **Renderer** — OpenGL, Vulkan (if compiled),
+  Null. Only what the core reports is offered.
+- **Internal resolution scale** — 1, 2, 3, 4, 5, 6 or 8.
+- **Texture filtering** — Linear or Nearest.
+- **Window startup size**, **Vertical sync**, **Presentation mode**, **HDR output**,
+  **HDR format**, **Tone-map**, **Start fullscreen**,
+  **Exclusive fullscreen**.
+- **Frame-rate overlay** - the core draws the presented frame rate and average
+  present frame time over its picture. Applies live.
+- **Diagnostics Overlay** - the core draws the full diagnostics panel. Applies
+  live; the counters are also on the Activity page.
+- **Frame-rate limit** - Unlimited or 30/60/90/120/144/240 fps. Presentation only;
+  the guest clock is unchanged and fast-forward scales the limit.
+- **Skip missed frames** - drop late presentations when a limit is set.
+- **Brightness**, **contrast**, **saturation** - -100 to 100%; 0 is neutral.
+- **Gamma** - 50 to 300%; 100 is neutral.
+- **Integer scaling** - whole-multiple picture scaling with black borders;
+  overrides stretch fit.
+- **Overscan crop** - hide 0 to 20% of every edge.
+- **Aspect ratio** - Auto, Native, 4:3, 16:9.
+- **Fit mode** — Scale, Center, Stretch.
+- **AV pack** - HDTV, Composite, S-Video, SCART, VGA, RFU, None.
+- **Presentation filter** - Nearest, Bilinear, Scanlines, CRT mask, Sharp bilinear, CRT curved, Bicubic, Lanczos, Scale2x, CRT slot mask, CRT shadow mask, CAS, FSR 1.0; applied by
+  the core.
+- **Video recording** - recording frame rate (1-120) and video quality
+  (1-100). The core encodes the picture; see [Video recording](Recording).
+
+## Audio
+
+- **Host audio backend** — Auto, DirectSound (Windows), Core Audio (macOS),
+  native Linux/BSD backends, **Null (no output)** and **WAV capture**.
+- **Output device** — DirectSound lists host devices; PulseAudio, PipeWire, ALSA,
+  OSS, sndio and JACK accept an optional device/server name.
+- **Guest DSP**, **DSP JIT**, **HRTF**, **Volume limit**, **Voice workers**.
+
+## Input
+
+Keyboard and gamepad bindings for players 1-4. Click a key button and press a
+key; **Esc** cancels. Configure stick dead zones, trigger threshold, Y inversion
+and stick swap. **Reset input defaults** restores the shipped map.
+
+Input recording and replay are commands in the **Emulation** menu rather than
+settings. See [Input recording and replay](Input-Recording).
+
+## Memory cards
+
+Memory units are managed on the **Memory cards** page rather than in Settings.
+See [Memory cards and save data](Memory-Cards).
+
+## Titles
+
+Per-title overrides for guest memory (64/128/256 experimental/inherit), renderer, texture
+filtering and presentation filter. Keyed by title ID when readable, otherwise by
+image path. Unset values inherit the global configuration.
+
+Per-title patches: **Apply patches** enables user-supplied JSON files from the
+`patches` folder, matched by XBE title ID and optional certificate version. See
+[Per-title patches](Patches). Guest memory is reached through the core control
+channel.
+
+## Library
+
+**Folders** are scanned by the Library. See [Game library](Game-Library).
+
+**Cover art** controls the local covers folder, the Chihiro covers folder, online
+catalog, automatic downloads, catalog URL, fuzzy matching, annotation stripping
+and the fuzzy threshold (0.70-0.95, default 0.85). An empty Chihiro folder
+auto-detects `Sega Chiriro` or `Sega Chihiro` beside the local folder. Local
+covers keep working offline. The cache lives in `<data>/covers-cache/`.
+
+## Appearance
+
+Choose the interface language: system default, German, English, Spanish, French,
+Italian, Japanese, Korean, Brazilian Portuguese or Simplified Chinese. Saving
+updates menus, labels and tooltips immediately; game titles and paths stay as
+written. Choose Blue, Emerald, Aqua, Violet, Amber or Crimson for the accent and
+save to persist.
+
+## Files
+
+`settings.json` lives in the per-user data folder. The core configuration is
+generated fresh for every launch as `xemu/xemu.toml`. A corrupt file is kept as
+`settings.json.bak`; a file from a newer schema is kept as
+`settings.json.newer` and is not loaded.
+
+Full guide: [Settings](https://github.com/purelogiccode/XGrid/blob/master/docs/guides/settings.md).

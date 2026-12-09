@@ -1,0 +1,161 @@
+# xemu baseline differences
+
+XGrid's core began as **xemu 0.8.139** and is now a custom enhanced and patched
+core that evolves separately. The pristine baseline is
+`References2/xemu-0.8.139`; the product source is `xemu/`. `References2/` is
+read-only. This page is the historical baseline, not a commitment to track
+upstream.
+
+Full page: [XGrid core vs upstream xemu](https://github.com/purelogiccode/XGrid/blob/master/docs/reference/upstream-differences.md)
+
+## At a glance
+
+| Area | Upstream | XGrid |
+| --- | --- | --- |
+| Process | Standalone `xemu` | Standalone `XGridCore.exe` / `xemu`, one process per session |
+| Shell integration | None | Separate game-window focus, 4-pad input sink, filter/overlay, screenshots, recording/replay, playback, snapshots, disc and memory-unit requests; token-authenticated control channel |
+| Media | ISO/XISO | ISO/XISO, CHD, CCI, ZArchive with XGD offset detection |
+| Renderers | OpenGL, Vulkan, NULL | OpenGL, Vulkan, NULL; Vulkan keeps disk-backed SPIR-V and pipeline caches |
+| Picture controls | DAC palette and gamma only | Final-blit brightness, contrast, saturation, gamma, integer scaling and overscan |
+| Input | SDL | Plus shell pads and their XID rumble return path, `.xgin` input recording/replay, Chihiro JVS, guns and cards |
+| Memory cards | No host API | XMU attach/detach/list over the control channel, plus shell-side FATX create, browse, import/export, folders, rename and delete |
+| Tooling | None | RAM-only guest memory read/write and polling hash over the control channel, plus core-side input recording and replay |
+| Speed | Upstream run loop | Pause/step and 1–8× fast-forward clock |
+| Save states | Core snapshot UI | Shell slots + session state over the control channel |
+| Machines | Xbox | Plus Sega Chihiro |
+| EEPROM | Fixed North America/NTSC-M generation | Region, language and video-standard profile applied in place; auto region from the disc certificate |
+| Audio | QEMU backends | Plus WASAPI, DirectSound GUIDs and `-audio-drivers` probe |
+| Build | Upstream Meson tree | `xgrid_vulkan` option and Windows ARM64 fixes |
+
+## Native additions
+
+- `xemu/xgrid-core/abi/` - core operations behind the command handlers: playback,
+  save states, discs, memory units, host audio, guest memory and statistics;
+  there is no exported C entry point.
+- `xemu/xgrid-core/block/` - `xgridiso`, `xgridchd`, `xgridcci`, `xgridzar`, the
+  shared ZArchive decoder and shared XDVDFS/XGD detection.
+- `xemu/xgrid-core/media/` - direct media readers, XDVDFS/XBE/FATX identity
+  parsing, the one-thread media worker and the probe cache.
+- `xemu/xgrid-core/display/` - core-side presentation filters, colour and geometry adjustments and the headless `XGDS` frame sink.
+- `xemu/xgrid-core/input/` - four-port `XGDI` input sink plus the `.xgin` input recorder and virtual-time replayer.
+- `xemu/xgrid-core/control/` - token-authenticated loopback control channel for the separate-process host.
+- `xemu/xgrid-core/memory/` - RAM-only guest physical memory read/write and polling hash.
+- `xemu/xgrid-core/record/` - H.264 MP4 writer with x264, MJPEG AVI fallback, PCM audio,
+  the recording encoder and one bounded encode worker.
+- `xemu/xgrid-core/thirdparty/` - libchdr 0.3.0, libCCI 0.1 and
+  stb_image_write 1.16.
+- host `x264` - optional H.264 encoder for MP4 recording; without it the core
+  writes MJPEG AVI.
+- `xemu/hw/xbox/chihiro/` — 34-file Chihiro port: machine, media board, DIMM,
+  JVS, card readers, drive boards, netboard, 8051/MIPS/V850/PIC/AN2131/DES.
+- `xemu/hw/xbox/nv2a/pgraph/vk/cache.c` - verified on-disk Vulkan pipeline and SPIR-V cache.
+- `block/blkmemory.c` — Chihiro DIMM memory-backed block driver.
+
+## Upstream files changed
+
+The patch record is `xemu/xemu-patches/0007`-`0142`:
+
+| Patch | Area |
+| --- | --- |
+| 0007 | Historical in-process host, thread stack, `sigsetjmp` shim, library mode, DLL (shims reverted by 0116) |
+| 0008 | Shell pads on every port the keyboard did not take |
+| 0009 | Vblank fast-forward |
+| 0010 | Core-side presentation filter and FPS overlay |
+| 0011 | DXGI exit cleanup |
+| 0012 | Guest virtual-clock scale |
+| 0013 | Direct3D 11 renderer and shader cache |
+| 0014 | Core-side screenshot request |
+| 0015 | WGL/DXGI interop presentation |
+| 0016 | Disc driver selection |
+| 0017 | DirectSound device GUID and audio probe |
+| 0018 | Sega Chihiro machine and cabinet devices |
+| 0019 | Snapshot path skips non-snapshot devices |
+| 0020 | Frame pacing, full-target clear and presentation edge clamp |
+| 0021 | Meson option introspection from the build directory |
+| 0022 | Keep the patch record tracked and ignore wrap-hash sidecars |
+| 0023 | Verify the `dsp56300` release archive SHA-256 |
+| 0024 | Dedicated Xbox/Chihiro snapshot store |
+| 0025 | Chihiro gamepad map and dead zones |
+| 0026 | Sharp-bilinear, curved-CRT, bicubic and Lanczos filters |
+| 0027 | Scale2x, CRT masks, CAS and FSR 1.0 |
+| 0028 | Windows ARM64 link line and AArch64 context path |
+| 0029 | Windows ARM64 CRT `setjmp`/`longjmp` |
+| 0030 | Omit the compatibility reporter on Windows ARM64 |
+| 0031 | Core picture sampling for H.264 MP4 / MJPEG AVI recording and  |
+| 0032 | Configurable EEPROM region, language and video-standard profile |
+| 0033 | Keep fast-forward working through the Chihiro input hook |
+| 0034 | Return XID rumble from shell-bound pads through the input sink |
+| 0035 | Persist the Vulkan pipeline cache and generated SPIR-V modules |
+| 0036 | Final-blit colour adjustments, integer scaling and overscan cropping |
+| 0037 | D3D11 sampler anisotropy from `TEXCTL0` |
+| 0038 | Start and stop the separate-process control channel |
+| 0039 | Allow the experimental 256 MB `sys.mem_limit` value |
+| 0040 | Report memory-unit bind/unbind and restore cards on shell-bound pads |
+| 0041 | Feed the APU's mixed audio to the video recorder |
+| 0042 | POSIX shell for the xemu version header |
+| 0043 | WASAPI audio backend and priority |
+| 0044 | Capture the XBE title before a snapshot and refresh GL surfaces after a load |
+| 0045 | Yield the APU lock between DSP frames on a slow host |
+| 0046 | Mute the APU monitor stream for the null and WAV sinks |
+| 0047 | Feed the APU mix to the selected QEMU audio backend |
+| 0048 | Rename the standalone core branding to XGridCore |
+| 0049 | Write GL shader caches atomically |
+| 0050 | Put OpenGL and Vulkan caches under the per-title directory |
+| 0051 | Ignore point-size writes inside a `BEGIN/END` block |
+| 0052 | Reorder inline UB_D3D vertex colours from BGRA to RGBA |
+| 0053 | Read GL texture uploads at byte alignment for narrow formats |
+| 0054 | Scale programmable point sprites at the shared `gl_PointSize` assignment |
+| 0055 | Flip point-sprite texture coordinates to match the guest orientation |
+| 0116 | Remove the library-mode run parameter and the dormant thread-stack and `sigsetjmp` shims |
+| 0117 | Size the Chihiro `/dev/input` path buffer for a full dirent name (sanitizer warning) |
+| 0118 | Measure GL shader and Vulkan pipeline compile time for `STATS` |
+| 0119 | Add the encode queue to the recording test targets |
+| 0120 | Add the WASAPI shared-mode latency option and the `IAudioClient3` low-latency path |
+| 0121 | Reuse a Vulkan readback ring and a GL capture framebuffer with a PBO ring |
+| 0122 | Gate WASAPI refills on the low-latency engine event |
+| 0123 | Add the Vulkan presentation-mode choice with per-surface fallback |
+| 0124 | Enable the swapchain-colorspace extension and add HDR10 output |
+| 0125 | Add scRGB 16-bit linear HDR output with HDR10 fallback |
+| 0126 | Cache the SDL display refresh rate for the statistics snapshot |
+| 0127 | Show the monitor refresh rate in the diagnostics overlay |
+| 0128 | Skip zero-extent swapchains and initialize the overlay placeholder layout |
+| 0129 | Expose the resolved presentation and HDR modes to `STATS` |
+| 0130 | Enable present-id/wait VRR pacing with two frames in flight |
+| 0131 | Show the presentation and HDR modes in the diagnostics overlay |
+| 0132 | Clip the Vulkan blit to the letterboxed picture rectangle |
+| 0133 | Compact the diagnostics overlay to eight short lines |
+| 0134 | Choose the Vulkan fan topology from the current primitive mode |
+| 0135 | Bound OpenGL snapshot-load memory by invalidating the VRAM caches |
+| 0136 | Keep the core overlay inside the pillarboxed picture |
+| 0137 | Add a clip/soft HDR tone-map with a soft highlight roll-off |
+| 0138 | Add a machine-less media service mode |
+| 0139 | Skip unchanged OpenGL uniform uploads |
+| 0140 | Retire OpenGL ZPASS reports when their query results are ready |
+| 0141 | Bind only texture stages the pixel shader samples |
+| 0142 | Publish the ZPASS report block atomically and set done |
+| 0148 | Fall back to nearest when the FSR intermediate target cannot be created |
+| 0154 | Turn a lost Vulkan device into a renderer event and clean exit so the shell restarts with OpenGL |
+
+One hundred existing source/build files are changed; `ui/xemu-input.c` carries
+the largest share because of Chihiro JVS, gun, card and force-feedback input.
+
+## What did not change
+
+- The Xbox machine, QEMU TCG, MCPX/APU/ACI, IDE, USB, SMBus and retail boot chain
+  remain upstream except for the Chihiro hooks.
+- OpenGL and Vulkan keep their upstream paths; the Windows-only Direct3D 11 backend has been removed.
+- XBE, XDVDFS, FATX and the upstream snapshot format are unchanged.
+- The standalone core binary still exists and has no in-window UI.
+
+## Baseline and verification
+
+- `pwsh -File scripts/core-baseline.ps1` checks the version/commit baseline.
+- `pwsh -File scripts/build-native-xemu.ps1` builds the Windows core.
+- `bash scripts/build-native-xemu.sh` builds the Linux core.
+- See [Core lineage and upstream](https://github.com/purelogiccode/XGrid/blob/master/docs/development/xemu-upstream.md).
+
+Compare a file without touching either tree:
+
+```powershell
+git diff --no-index -- References2/xemu-0.8.139/hw/xbox/xbox.c xemu/hw/xbox/xbox.c
+```

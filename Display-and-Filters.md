@@ -1,0 +1,146 @@
+# Display and filters
+
+The core owns the picture. It renders, filters and presents with its own
+swapchain; the shell never copies, filters or redraws a frame.
+
+## Presentation
+
+- **Windows:** the core opens its own top-level game window and presents
+  natively. OpenGL uses the GL/DXGI swapchain; Vulkan uses its own Win32
+  swapchain. The shell never receives or reparents the picture.
+- **Linux X11, Wayland and macOS:** the core opens its own SDL game window and
+  presents through the backend's swapchain. The Vulkan sink creates an X11,
+  Wayland or MoltenVK Metal surface from that window.
+- **Vulkan:** a Vulkan launch creates no OpenGL context. VGA/2D frames are
+  uploaded into the Vulkan display image; the 3D path stays zero-copy. If the
+  Vulkan device cannot be initialized or is lost later, the shell restarts the
+  title with OpenGL. macOS MoltenVK is experimental: the Metal surface, VGA frame and
+  triangle-list fan conversion work, and texture component swizzles use the
+  pixel shader when image-view remapping is unavailable. The descriptor sampler
+  cap still blocks the 3D path; use OpenGL on macOS.
+- **Headless:** the core renders off-screen into a shared-memory display sink for
+  frame counting. See [Headless](Headless).
+
+## Presentation filters
+
+| Filter | Effect |
+| --- | --- |
+| Nearest | Crisp pixels, cheapest. |
+| Bilinear | Softer edges. |
+| Scanlines | Hard every-other-row light reduction. |
+| CRT mask | Smooth CRT beam and aperture-grille R/G/B triad. |
+| Sharp bilinear | Crisp source edges with a little bilinear smoothing. |
+| CRT curved | CRT beam/grille plus barrel curvature and vignette. |
+| Bicubic | Four-tap Catmull-Rom high-quality scaling. |
+| Lanczos | Four-tap Lanczos-2 scaling with more edge definition. |
+| Scale2x | Five-tap edge-aware pixel-art scaling. |
+| CRT slot mask | Smooth beam with a staggered slot mask. |
+| CRT shadow mask | Smooth beam with a diagonal RGB dot mask. |
+| CAS | Five-tap contrast-adaptive sharpening. |
+| FSR 1.0 | Twelve-tap EASU upscale plus a second RCAS sharpen pass. |
+
+Every filter is selected by the shell but executed by the core's **GPU final
+blit**. Nearest and bilinear change the sampler; masks and scalers run in a
+fragment shader. The shell never copies or filters a frame. Masks use source
+coordinates so the pattern stays stable; the scalers use four source taps per
+axis, Scale2x the five-neighbour EPX rule, CAS five taps and FSR a two-pass EASU/RCAS
+chain. If FSR's intermediate target cannot be created, the core falls back to
+the nearest single-pass present rather than showing a black picture. The filter
+is separate from the core's **Texture filtering** setting.
+
+The filter, frame-rate limit and frame-skip choice resolve in the core as
+launch argument, then shell command, then environment, then TOML, then the
+built-in default. The core reports the winning values as `config` events.
+
+## Rendering settings
+
+- **Renderer** — OpenGL, Vulkan (if compiled) or
+  Null.
+- **Internal resolution scale** — 1–6 or 8×.
+- **Texture filtering** — linear or nearest.
+- **Aspect ratio** — auto, native, 4:3, 16:9.
+- **Fit mode** — scale, center, stretch.
+- **AV pack** — reported video output.
+- **Vertical sync**, **Presentation mode**, **HDR output**, **HDR format**, **Paper white**, **Peak white**, **Tone-map**, **Start fullscreen**, **Exclusive fullscreen**.
+  The HDR row reports whether the primary display supports HDR, whether
+  Windows HDR is enabled and, when Windows reports it, the desktop SDR white
+  level. Paper white defaults to **Auto (match display)**; the core performs its
+  own surface probe at launch. The Activity page and headless reports show the
+  presentation mode actually selected after fallback.
+- **Frame-rate limit** — Unlimited or a fixed 30/60/90/120/144/240 fps cap on
+  presentation. The guest clock is unchanged; fast-forward scales the limit.
+- **Skip missed frames** — drop late presentations instead of showing a catch-up
+  burst. Applies only with a limit.
+
+A renderer the core was not built with is hidden; a saved choice falls back to
+OpenGL. Vulkan keeps compiled shaders and its pipeline cache in
+`xemu/vulkan-cache/`; later sessions reuse them.
+
+## Colour and geometry
+
+The core applies these in its final blit, after the Xbox DAC palette:
+
+- **Brightness**, **contrast**, **saturation** - -100 to 100%; 0 is neutral and
+  -100 saturation is greyscale.
+- **Gamma** - 50 to 300%; 100 is neutral.
+- **Integer scaling** - whole-multiple scaling of the aspect-corrected picture,
+  centred with black borders. It overrides stretch fit.
+- **Overscan crop** - hides up to 20% of every edge, like a television.
+
+The core applies changes live through the control channel. Screenshots and
+recordings include the colour and overscan settings; integer scaling only
+changes the window presentation.
+
+## Fullscreen
+
+**F11** toggles fullscreen on the core's game window while a game runs, and on
+the shell when it does not. The game window also handles **F11** and
+**Alt+Enter**, and forwards **Esc** to the shell so the same sequence runs from
+either window. The toolbar's fullscreen button focuses the game window and
+leaves the shell open behind it. In the fullscreen shell, **Esc** pauses a
+running game and leaves fullscreen; the next **Esc** stops the game and shows
+the library, and the next closes XGrid. With no game running, **Esc** leaves
+fullscreen outside the library and closes XGrid from the library. On Windows the
+active fullscreen shell covers the taskbar; switching to another window releases
+it.
+
+Start XGrid with `-f`, `-fullscreen` or `--fullscreen` and a disc or
+`--autostart` to open the **game window** fullscreen with the shell windowed
+behind it. With no console autostart, the switch opens the shell fullscreen.
+
+## Screenshots and statistics
+
+**F8** or **Shot** in the main toolbar saves a PNG to `<data>/screenshots/`.
+The core captures its own picture and the shell requests it through the control
+channel. `F8` also works in the core's own game window; the shell announces the
+saved file. Only when no console is running does the shell capture its own
+window. Use **Gallery** or **View → Screenshots** to browse the gallery page;
+click a capture to open it or use **Refresh** to re-read the folder.
+
+**Settings → Graphics → Diagnostics Overlay** (or **View → Diagnostics Overlay**)
+draws a larger core-side panel with guest and output frame rates, the display
+refresh rate, the active presentation and HDR modes, guest frame times and
+p95/p99/1% low, present lateness, draw calls, cache counters, VRAM, the renderer
+and audio statistics. If both overlays are on, the diagnostics panel replaces
+the one-line FPS overlay.
+
+**F9** records the core picture to an MP4 video (MJPEG AVI without x264). The
+picture path is the same as a screenshot: the core samples its composed frame
+and writes the file. See [Video recording](Recording).
+
+**Settings → Graphics → Frame-rate overlay** (also **View → FPS Overlay**) draws
+present rate and average frame time. The same tab sets the presented frame-rate
+limit and whether missed frames are skipped. All of these apply live in both
+hosting modes, and the overlays never appear in screenshots or recordings.
+
+## Performance
+
+- Lower **Internal resolution scale** first.
+- Prefer **OpenGL** unless another backend is stable for your titles.
+- Leave **Vertical sync** off unless you see tearing.
+- Keep filters and the overlay in the core.
+
+If the picture is black, check **Activity**, confirm the core is running, try
+OpenGL at scale 1, and set **AV pack** to **HDTV**.
+
+Full guide: [Display and filters](https://github.com/purelogiccode/XGrid/blob/master/docs/guides/display.md).

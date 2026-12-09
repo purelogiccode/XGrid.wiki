@@ -1,1 +1,104 @@
-Welcome to the XGrid wiki!
+# XGrid Wiki
+
+**XGrid** is a custom enhanced and patched core that began as **xemu 0.8.139**,
+now evolving separately with a modern **Avalonia** desktop shell. It adds a
+library, settings, per-title overrides, real-time CHD/CCI/ZAR media, save states,
+display/input plumbing, screenshots and packaging.
+
+> XGrid is not affiliated with Microsoft or xemu. It ships no BIOS, EEPROM, HDD
+> or game data. Supply your own legally obtained files.
+
+## Start here
+
+| Page | What it covers |
+| --- | --- |
+| [What's new](Whats-New) | The 0.5.0 highlights, downloads and upgrade notes. |
+| [Getting started](Getting-Started) | Install, configure firmware and boot. |
+| [Updating](Updating) | Automatic/manual update, rollback and portable data. |
+| [Game library](Game-Library) | Scan folders, search, favorites, play time and covers. |
+| [Playing games](Playing-Games) | Power, pause, fast-forward, disc swap and screenshots. |
+| [Network play](Network-Play) | Two-player Xbox System Link over the internet. |
+| [Settings](Settings) | Every tab and option. |
+| [Display and filters](Display-and-Filters) | Game window, core filters, frame-rate limit/skip, fullscreen. |
+| [Performance and pacing](Performance) | Renderer, resolution, pacing, storage and fast-forward tuning. |
+| [Screenshots](Screenshots) | F8 captures, file names, sharing and privacy. |
+| [Video recording](Recording) | F9 MP4 recording (AVI fallback) and the recordings folder. |
+| [Input recording and replay](Input-Recording) | `.xgin` pad capture and virtual-time replay over a save state. |
+| [Input](Input) | Keyboard defaults, controller players 1-4, dead zones and shell-pad rumble. |
+| [Audio](Audio) | Backends, DSP, HRTF and WAV capture. |
+| [Save states](Save-States) | Four slots, F6/F7 and automatic resume. |
+| [Memory cards and save data](Memory-Cards) | Create/attach XMU cards, browse and export saves. |
+| [Media formats](Media-Formats) | ISO, CHD, CCI, ZAR and XBE behavior. |
+| [Sega Chihiro](Chihiro) | Firmware, netboot and GD-ROM launch, linked cabinets. |
+| [Chihiro controls](Chihiro-Controls) | Cabinet keys, guns, cards and force feedback. |
+| [Headless and CLI](Headless) | Settings overrides, headless runs and JSON reports. |
+| [Logging and diagnostics](Diagnostics) | Serilog logs, bug reports, statistics and updates. |
+| [Donations](Donations) | The donation banner, verification and privacy. |
+| [Accessibility](Accessibility) | Tooltips, keyboard navigation and screen readers. |
+| [Privacy and data](Privacy) | What is local, what is sent and how to opt out. |
+| [Data folders](Data-Folders) | Settings, covers, screenshots, logs, caches and save stores. |
+| [Error and status codes](Error-Codes) | Exit codes, startup, Chihiro and lobby statuses. |
+| [Troubleshooting](Troubleshooting) | Common failures and fixes. |
+| [FAQ](FAQ) | Short answers. |
+| [Building from source](Building-from-Source) | Shell, native core and gates. |
+| [xemu baseline differences](Upstream-Differences) | The historical delta from pristine xemu 0.8.139. |
+| [Testing](Testing) | Test projects, commands and conventions. |
+| [Test matrix](Test-Matrix) | Suites, scenario matrix and focused commands. |
+| [Release checklist](Release-Checklist) | Gates, packaging, publishing and post-release checks. |
+| [Licensing](Licensing) | GPL, xemu/QEMU and third-party notices. |
+
+## At a glance
+
+- **Core:** XGrid custom core, originally xemu 0.8.139 / QEMU 10.2 TCG i386;
+  NV2A OpenGL/Vulkan/NULL, MCPX, APU/DSP, ACI,
+  IDE/ATAPI, USB/OHCI, SMBus.
+- **Shell:** Library, automatic game view, Settings, Activity, About.
+- **Hosting:** separate core process with its own game window, driven by a local
+  control channel for playback, save states, disc changes and memory units.
+- **Media:** ISO/XISO (optimized or full Redump), compressed CHD, CCI, ZArchive
+  (entry form or file tree), raw/qcow2 HDD.
+- **Display:** core-owned picture, presentation filters, colour adjustments,
+  integer scaling and overscan, frame-rate limit
+  and skip, screenshots, video recording and `.xgin` input
+  recording/replay.
+- **Console profile:** EEPROM region, language and video standard without hand
+  editing; auto region from the disc certificate.
+- **Input:** keyboard and controllers for players 1-4 (XInput on Windows, SDL3 on Linux X11; core SDL on Wayland/macOS), including XID rumble return.
+- **Session:** stay-open option, power on at launch and optional automatic
+  save/resume.
+- **Save data:** Xbox memory units in controller expansion slots, with card
+  creation, attach/eject, browsing, folder organization and save
+  import/export/rename/delete.
+- **Patches:** user-supplied JSON per-title patches matched by XBE title ID and
+  certificate version.
+- **Tooling:** RAM-only guest memory read/write and a polling change hash
+  through the control channel, plus core-side input recording and replay.
+- **Network play:** two-player Xbox System Link through the lobby, with local
+  DHCP/ARP bridging and direct-or-relay UDP transport; a two-cabinet Chihiro
+  link uses the lobby TCP relay.
+- **Automation:** command-line settings overrides and headless runs with JSON
+  reports.
+- **Diagnostics:** Serilog rolling logs, warning/error bug reports, startup usage
+  statistics and a GitHub update check with a verified download.
+- **Donationware:** optional banner and email-based recognition; no feature
+  locks.
+- **Platform:** Windows x64 and ARM64 have installers and full shell
+  integration; Linux x64/ARM64 ship archives and AppImages; macOS Apple Silicon
+  ships a DMG with a native core in its own window.
+
+## Full documentation
+
+The complete multi-page manual lives in the repository:
+
+- [Documentation home](https://github.com/purelogiccode/XGrid/blob/master/docs/index.md)
+- [Quick start](https://github.com/purelogiccode/XGrid/blob/master/docs/getting-started/quick-start.md)
+- [Architecture](https://github.com/purelogiccode/XGrid/blob/master/docs/reference/architecture.md)
+- [Configuration](https://github.com/purelogiccode/XGrid/blob/master/docs/reference/configuration.md)
+- [Compatibility](https://github.com/purelogiccode/XGrid/blob/master/docs/reference/compatibility.md)
+- [Troubleshooting](https://github.com/purelogiccode/XGrid/blob/master/docs/reference/troubleshooting.md)
+- [Licensing](https://github.com/purelogiccode/XGrid/blob/master/docs/legal/licensing.md)
+
+## Status
+
+XGrid is **alpha software**. The core is mature; the shell and compatibility work
+are still evolving. Treat the compatibility page as the supported surface.

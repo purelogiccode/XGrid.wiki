@@ -1,0 +1,48 @@
+# Video recording
+
+XGrid records the console picture **inside the core**. On a build with x264 the
+core encodes H.264 and writes a standard MP4 file; a build without x264 falls
+back to MJPEG AVI. The shell only chooses the name and settings, and drives the
+core through its local control channel. Encoding and container writes run on a
+core worker, so a recording does not stall the picture; if the encoder falls
+behind, the newest frame is dropped and `STATS` reports the queue depth and
+dropped count.
+
+## Shortcuts
+
+| Key | Action |
+| --- | --- |
+| `F9` | Start or stop recording |
+| **View > Record Video** | Same as `F9` |
+| **File / View > Open Recordings Folder** | Show the video folder |
+
+The toolbar **Record** button changes to **Stop** while recording.
+
+## Settings
+
+Settings are under **Settings > Graphics > Video recording**:
+
+| Option | Default | Range |
+| --- | --- | --- |
+| Frame rate | 60 fps | 1-120 |
+| Video quality | 80 | 1-100 |
+
+## Files
+
+Videos are written to `<data>/recordings/`:
+
+- `recording-YYYYMMDD-HHMMSS.mp4`
+
+Builds without x264 use `.avi` instead. A file is finalized when you stop, power
+off, close the game or close XGrid. MP4 uses 64-bit chunk offsets and is not
+limited by the AVI 1.0 4 GiB boundary; the AVI fallback stops cleanly at that
+limit. Recordings include the core's APU mix as 48 kHz stereo PCM: a `sowt`
+PCM track in MP4 and an `auds` PCM stream in AVI. FFmpeg, mpv and VLC read both.
+Captured audio is resampled to the video duration when the host runs slower
+than wall-clock time, so the tracks stay aligned.
+
+Input recording is a separate core feature; see
+[Input recording and replay](Input-Recording).
+
+See the full guide:
+[Video recording](https://github.com/purelogiccode/XGrid/blob/master/docs/guides/recording.md).

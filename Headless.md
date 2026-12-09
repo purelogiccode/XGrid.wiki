@@ -1,0 +1,120 @@
+# Headless and command line
+
+`XGrid` accepts settings overrides and can run the console
+without opening the shell window. The core still boots and renders off-screen;
+the run counts published frames for scripts and benchmarks.
+
+The portable bundle and installer include `XGrid.Cli.exe` beside `XGrid.exe`.
+It shares the same core and version and provides `boot`, `disc title|browse`,
+`fatx`, `xdvdfs`, `xbe`, `sector` and the Chihiro converters for automation and
+media checks.
+
+## Examples
+
+Boot a disc for 30 seconds:
+
+```text
+XGrid.exe --headless --seconds 30 --disc "D:\Games\Halo.iso"
+```
+
+Stop after 1,800 frames and write the JSON report:
+
+```text
+XGrid.exe --headless --frames 1800 --summary run.json --disc "D:\Games\Halo.iso"
+```
+
+Stop at a fixed guest frame and capture the final picture through the core:
+
+```text
+XGrid.exe --headless --guest-frames 600 --screenshot grab.png --disc "D:\Games\Halo.iso"
+```
+
+`--guest-frames` pauses the core and steps one frame before capture, so the
+result does not depend on the host presentation rate. Use a still point in the
+scene for repeatable images.
+
+Benchmark with a fixed frame budget (600 frames by default):
+
+```text
+XGrid.exe --benchmark --summary bench.json --disc "D:\Games\Halo.iso"
+```
+
+Use explicit firmware and an isolated data folder:
+
+```text
+XGrid.exe --headless --seconds 20 ^
+  --data-dir D:\Bench\data ^
+  --core xemu\dist\XGridCore.exe ^
+  --bios data\xemu\Complex_4627.bin ^
+  --mcpx data\xemu\mcpx_1.0.bin ^
+  --eeprom data\xemu\eeprom.bin ^
+  --hdd D:\Bench\hdd.qcow2 ^
+  --disc D:\Games\Halo.iso
+```
+
+A positional `.iso`, `.xiso`, `.chd`, `.cci`, `.zar` or Chihiro `.bin` path is a
+`--disc` shortcut and powers on. An unquoted path that a launcher split at
+spaces is reassembled first. A `.bin` uses the firmware configured in
+**Settings → System → Sega Chihiro**.
+
+## Common switches
+
+| Switch | Meaning |
+| --- | --- |
+| `--disc <path>` | Disc image to insert and boot. |
+| `--core <path>` | Emulator binary for this run. |
+| `--data-dir <path>` | Shell data folder for this run. |
+| `--locale <code>` | UI language for this run (`en`, `de`, `ja`, `pt-br`, ...). |
+| `--bios`, `--mcpx`, `--eeprom`, `--hdd` | Firmware and storage overrides. |
+| `--renderer <OPENGL\|VULKAN\|NULL>` | Core renderer. |
+| `--scale <1-8>` | Internal surface scale. |
+| `--filtering <linear\|nearest>` | Core texture filtering. |
+| `--filter <mode>` | Presentation filter: `nearest`, `bilinear`, `scanline`, `crt`, `sharp-bilinear`, `crt-curved`, `bicubic`, `lanczos`, `scale2x`, `crt-slot`, `crt-shadow`, `cas` or `fsr`. |
+| `--aspect`, `--fit`, `--ram`, `--audio`, `--audio-device` | Display, memory and audio overrides. |
+| `--headless`, `--benchmark`, `--seconds`, `--frames`, `--guest-frames`, `--screenshot`, `--screenshot-at`, `--summary` | Headless controls. |
+| `-h`, `--help`, `--version` | Reference and version. |
+
+Use `--` to stop parsing and pass the rest to Avalonia. Overrides are not saved to
+`settings.json`. `--seconds`, `--frames`, `--guest-frames`, `--screenshot`,
+`--summary` and `--benchmark` imply `--headless`.
+
+Without a limit, a headless run stops after 60 seconds and a benchmark stops
+after 600 frames. A frame or guest-frame limit with no time cap runs until that
+many frames or guest flips.
+
+## Output and exit codes
+
+```text
+xgrid: renderer=OPENGL scale=1 filtering=linear filter=nearest size=1280x960
+xgrid: audio=none
+xgrid: frames=1800 seconds=30.04 firstFrame=1.20 fps=60.02 frameTime=16.66ms stop=frames exit=0
+xgrid: guestFrames=1799
+```
+
+## Renderer parity
+
+`scripts/frame-parity-check.ps1` runs OpenGL and Vulkan at the same guest frame,
+captures one screenshot from each and compares the PNGs by hash and a small
+picture-diff tolerance:
+
+```powershell
+pwsh -File scripts/frame-parity-check.ps1 -Disc "D:\Games\Halo.iso" -GuestFrames 600
+```
+
+Choose a still point in the scene; an animated frame is a timing test rather
+than a renderer comparison. The check needs firmware, an HDD image and the game
+media, so it runs on a development or release host.
+
+| Code | Meaning |
+| --- | --- |
+| `0` | Clean run. |
+| `1` | Core failure or an unwritable summary. |
+| `2` | Invalid switches, firmware or media. |
+| `3` | No frames were published. |
+
+Audio defaults to the `none` (null) sink. The hard disk is written at shutdown,
+so benchmark jobs should use a copy. Off-screen rendering still needs a working
+OpenGL context; on a Linux server without a display, run under Xvfb.
+
+Full guide: [Command line and headless](https://github.com/purelogiccode/XGrid/blob/master/docs/guides/headless.md)
+and [Configuration](https://github.com/purelogiccode/XGrid/blob/master/docs/reference/configuration.md).
